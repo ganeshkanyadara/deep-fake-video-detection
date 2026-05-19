@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="FakeSTormer — AI-powered deepfake video detection. Scans every frame to find the most manipulated moment with Gradient×Attention explainability.">
+    <title>FakeSTormer — Deepfake Detection</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/styles.css?v=9">
+</head>
+<body>
+    <!-- Animated background particles -->
+    <div class="bg-particles" id="bg-particles"></div>
+
+    <!-- Main Container -->
+    <div class="app-container">
+
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-group">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M20 4L34 12V28L20 36L6 28V12L20 4Z" stroke="url(#logo-grad)" stroke-width="2" fill="none"/>
+                        <path d="M20 10L28 14.5V23.5L20 28L12 23.5V14.5L20 10Z" fill="url(#logo-grad)" opacity="0.3"/>
+                        <circle cx="20" cy="19" r="4" fill="url(#logo-grad)"/>
+                        <defs>
+                            <linearGradient id="logo-grad" x1="6" y1="4" x2="34" y2="36">
+                                <stop stop-color="#4F46E5"/>
+                                <stop offset="1" stop-color="#818CF8"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="logo-text">FakeSTormer</h1>
+                    <p class="logo-subtitle">Enterprise Deepfake Detection</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <!-- Analyze Another Video — shown on results pages -->
+                <button class="btn-header-analyze hidden" id="btn-header-analyze">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5V19M5 12H19"/></svg>
+                    <span>New Analysis</span>
+                </button>
+                <div class="header-badge">
+                    <span class="badge-dot"></span>
+                    <span id="header-status">System Ready</span>
+                </div>
+                <div class="header-user-profile">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                </div>
+            </div>
+        </header>
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!--  Upload Section                            -->
+        <!-- ═══════════════════════════════════════════ -->
+        <section class="section" id="upload-section">
+            <div class="section-header">
+                <h2>Find the Fakest Frame</h2>
+                <p>Upload a video — the model scans every second, finds the most manipulated frame, and explains <em>why</em> with Gradient×Attention heatmaps</p>
+            </div>
+
+            <!-- Mode Toggle -->
+            <div class="mode-toggle-container">
+                <div class="mode-toggle" id="mode-toggle">
+                    <button class="mode-btn active" data-mode="temporal" id="mode-temporal">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-9 4 18 3-9h4"/></svg>
+                        <span>Temporal Analysis</span>
+                    </button>
+                    <button class="mode-btn" data-mode="fakest" id="mode-fakest">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                        <span>Fakest Frame</span>
+                    </button>
+                    <button class="mode-btn" data-mode="standard" id="mode-standard">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 21L15 15M17 10C17 13.866 13.866 17 10 17C6.134 17 3 13.866 3 10C3 6.134 6.134 3 10 3C13.866 3 17 6.134 17 10Z"/></svg>
+                        <span>Standard Analysis</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="upload-zone" id="upload-zone">
+                <div class="upload-zone-content">
+                    <div class="upload-icon">
+                        <svg viewBox="0 0 64 64" fill="none">
+                            <path d="M32 8L44 24H36V40H28V24H20L32 8Z" fill="url(#up-grad)" opacity="0.8"/>
+                            <rect x="12" y="44" width="40" height="4" rx="2" fill="url(#up-grad)" opacity="0.4"/>
+                            <rect x="8" y="52" width="48" height="4" rx="2" fill="url(#up-grad)" opacity="0.2"/>
+                            <defs>
+                                <linearGradient id="up-grad" x1="8" y1="8" x2="56" y2="56">
+                                    <stop stop-color="#2563eb"/>
+                                    <stop offset="1" stop-color="#7c3aed"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                    <h3>Drop your video here</h3>
+                    <p>or <span class="upload-browse">browse files</span></p>
+                    <p class="upload-hint">MP4, AVI, MOV, MKV, WebM • Max 100MB</p>
+                </div>
+                <input type="file" id="file-input" accept="video/*" hidden>
+            </div>
+
+            <!-- Preview State -->
+            <div class="preview-state hidden" id="preview-state">
+                <!-- Video Preview -->
+                <div class="video-preview-container" id="video-preview-container">
+                    <div class="video-preview-wrap">
+                        <video id="video-preview" controls playsinline></video>
+                    </div>
+                </div>
+
+                <!-- Selected file info -->
+                <div class="file-info" id="file-info">
+                    <div class="file-details">
+                        <span class="file-name" id="file-name"></span>
+                        <span class="file-size" id="file-size"></span>
+                    </div>
+                    <button class="btn-change-file" id="btn-change-file">Change file</button>
+                </div>
+
+                <!-- Options row for standard mode -->
+                <div class="options-row" id="standard-options" style="display: none;">
+                    <label class="toggle-label" id="face-crop-toggle">
+                        <input type="checkbox" id="skip-face-crop">
+                        <span class="toggle-switch"></span>
+                        <span>Skip face detection <span class="option-hint">(use if video is already face-cropped)</span></span>
+                    </label>
+                </div>
+
+                <!-- Options row for temporal mode -->
+                <div class="options-row temporal-options" id="temporal-options" style="display: flex;">
+                    <div class="option-group">
+                        <label class="option-label">Sampling FPS</label>
+                        <div class="option-control">
+                            <input type="range" id="temporal-fps" min="5" max="24" value="10" step="1">
+                            <span class="option-value" id="temporal-fps-value">10</span>
+                        </div>
+                        <span class="option-hint">Frames per second to sample (lower = faster)</span>
+                    </div>
+                    <div class="option-group">
+                        <label class="option-label">Top-K Segments</label>
+                        <div class="option-control">
+                            <input type="range" id="temporal-topk" min="1" max="5" value="3" step="1">
+                            <span class="option-value" id="temporal-topk-value">3</span>
+                        </div>
+                        <span class="option-hint">Number of top suspicious segments to report</span>
+                    </div>
+                </div>
+
+                <!-- Analyze button -->
+                <button class="btn-primary" id="btn-analyze">
+                    <span class="btn-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 12h4l3-9 4 18 3-9h4"/>
+                        </svg>
+                    </span>
+                    <span id="btn-analyze-text">Run Temporal Analysis</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!--  Progress Section                          -->
+        <!-- ═══════════════════════════════════════════ -->
+        <section class="section hidden" id="progress-section">
+            <div class="section-header">
+                <h2 id="progress-title">Scanning Video</h2>
+                <p id="progress-filename"></p>
+            </div>
+
+            <div class="progress-card">
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="progress-bar">
+                        <div class="progress-bar-glow"></div>
+                    </div>
+                </div>
+                <div class="progress-info">
+                    <span class="progress-percentage" id="progress-percentage">0%</span>
+                    <span class="progress-message" id="progress-message">Starting...</span>
+                </div>
+
+                <div class="progress-stages">
+                    <div class="stage" id="stage-extracting" data-stage="extracting_frames">
+                        <div class="stage-dot"></div>
+                        <span>Extract Frames</span>
+                    </div>
+                    <div class="stage" id="stage-detecting" data-stage="detecting_faces">
+                        <div class="stage-dot"></div>
+                        <span>Scan Clips</span>
+                    </div>
+                    <div class="stage" id="stage-analyzing" data-stage="analyzing">
+                        <div class="stage-dot"></div>
+                        <span>Find Fakest</span>
+                    </div>
+                    <div class="stage" id="stage-heatmaps" data-stage="generating_heatmaps">
+                        <div class="stage-dot"></div>
+                        <span>Explainability</span>
+                    </div>
+                    <div class="stage" id="stage-complete" data-stage="complete">
+                        <div class="stage-dot"></div>
+                        <span>Complete</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!--  Fakest Frame Results                      -->
+        <!-- ═══════════════════════════════════════════ -->
+        <section class="section hidden" id="fakest-results-section">
+
+            <!-- Verdict Card (clean white with confidence ring) -->
+            <div class="verdict-card" id="ff-verdict-card">
+                <div class="verdict-ring-wrap">
+                    <svg class="verdict-ring" viewBox="0 0 160 160">
+                        <circle cx="80" cy="80" r="68" class="ring-bg"/>
+                        <circle cx="80" cy="80" r="68" class="ring-fill" id="ff-ring-fill"/>
+                    </svg>
+                    <div class="verdict-ring-value" id="ff-ring-value">0%</div>
+                </div>
+                <div class="verdict-text-wrap">
+                    <div class="verdict-badge" id="ff-verdict-badge">ANALYZING</div>
+                    <h2 class="verdict-headline" id="ff-verdict-headline"></h2>
+                    <p class="verdict-detail" id="ff-verdict-detail"></p>
+                    <div class="verdict-actions">
+                        <button class="btn-share" id="ff-btn-share">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+                            Share Result
+                        </button>
+                        <button class="btn-download" id="ff-btn-download">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            Download Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Row (3 stats only) -->
+            <div class="stats-row" id="ff-stats-row">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="ff-stat-score">—</div>
+                        <div class="stat-label">Deepfake Score</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 21.7C17.3 17 20 13 20 10a8 8 0 1 0-16 0c0 3 2.7 7 8 11.7z"/></svg>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="ff-stat-location">—</div>
+                        <div class="stat-label">Most Suspicious At</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/></svg>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="ff-stat-frames">—</div>
+                        <div class="stat-label">Frames Analyzed</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Timeline Color Bar -->
+            <div class="timeline-section" id="ff-timeline-section">
+                <h3>Video Timeline</h3>
+                <p class="section-desc">Color-coded overview — tap any segment for details</p>
+                <div class="timeline-legend">
+                    <span class="legend-item"><span class="legend-dot legend-green"></span>Authentic</span>
+                    <span class="legend-item"><span class="legend-dot legend-amber"></span>Uncertain</span>
+                    <span class="legend-item"><span class="legend-dot legend-red"></span>Deepfake</span>
+                </div>
+                <div class="timeline-bar-container" id="ff-timeline-bar"></div>
+                <div class="timeline-tooltip hidden" id="ff-timeline-tooltip"></div>
+                <!-- Drill-down line chart (appears on segment click) -->
+                <div class="drilldown-chart-wrap hidden" id="ff-drilldown-wrap">
+                    <div class="drilldown-header">
+                        <span class="drilldown-title" id="ff-drilldown-title">Segment Detail</span>
+                        <button class="drilldown-close" id="ff-drilldown-close">&times;</button>
+                    </div>
+                    <canvas id="ff-drilldown-canvas"></canvas>
+                </div>
+            </div>
+
+            <!-- Top 5 Fakest Frames -->
+            <div class="content-section">
+                <h3>Top Suspicious Frames</h3>
+                <p class="section-desc">Frames ranked by manipulation likelihood</p>
+                <div class="ff-top5" id="ff-top5"></div>
+            </div>
+
+            <!-- Fakest Frame Hero -->
+            <div class="fakest-hero" id="fakest-hero">
+                <h3>Detailed Explainability</h3>
+                <p class="section-desc">The most suspicious frame analyzed with AI attribution</p>
+                <div class="fakest-hero-grid">
+                    <div class="fakest-hero-card">
+                        <div class="fakest-hero-label">Original Frame</div>
+                        <div class="fakest-hero-image-wrap">
+                            <img id="ff-hero-original" alt="Fakest frame original">
+                        </div>
+                        <p class="hero-explanation">The original video frame at this moment in time</p>
+                    </div>
+                    <div class="fakest-hero-card">
+                        <div class="fakest-hero-label">Attribution Heatmap</div>
+                        <div class="fakest-hero-image-wrap">
+                            <img id="ff-hero-heatmap" alt="Fakest frame heatmap">
+                        </div>
+                        <p class="hero-explanation">Warmer colors indicate stronger signs of digital alteration</p>
+                    </div>
+                    <div class="fakest-hero-card accent-glow">
+                        <div class="fakest-hero-label">Gradient × Attention Overlay</div>
+                        <div class="fakest-hero-image-wrap">
+                            <img id="ff-hero-overlay" alt="Fakest frame overlay">
+                        </div>
+                        <p class="hero-explanation">Highlighted areas show where the AI detected possible manipulation</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Clip Frames with Explainability -->
+            <div class="content-section">
+                <h3>4-Frame Clip Analysis</h3>
+                <p class="section-desc">All frames from the most suspicious clip with AI attribution overlays</p>
+
+                <div class="view-toggle">
+                    <button class="view-btn active" data-view="overlay" id="btn-ff-view-overlay">Overlay</button>
+                    <button class="view-btn" data-view="original" id="btn-ff-view-original">Original</button>
+                </div>
+
+                <div class="frames-grid" id="ff-clip-grid"></div>
+            </div>
+
+            <!-- Technical Details (collapsed by default) -->
+            <details class="tech-details" id="ff-tech-details">
+                <summary class="tech-details-summary">Technical Details</summary>
+                <div class="ff-info-grid" id="ff-info-grid"></div>
+            </details>
+
+        </section>
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!--  Temporal Analysis Results                 -->
+        <!-- ═══════════════════════════════════════════ -->
+        <section class="section hidden" id="temporal-results-section">
+
+            <!-- Verdict Card (clean white with confidence ring) -->
+            <div class="verdict-card" id="tp-verdict-card">
+                <div class="verdict-ring-wrap">
+                    <svg class="verdict-ring" viewBox="0 0 160 160">
+                        <circle cx="80" cy="80" r="68" class="ring-bg"/>
+                        <circle cx="80" cy="80" r="68" class="ring-fill" id="tp-ring-fill"/>
+                    </svg>
+                    <div class="verdict-ring-value" id="tp-ring-value">0%</div>
+                </div>
+                <div class="verdict-text-wrap">
+                    <div class="verdict-badge" id="tp-verdict-badge">ANALYZING</div>
+                    <h2 class="verdict-headline" id="tp-verdict-headline"></h2>
+                    <p class="verdict-detail" id="tp-verdict-detail"></p>
+                    <div class="verdict-actions">
+                        <button class="btn-share" id="tp-btn-share">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+                            Share Result
+                        </button>
+                        <button class="btn-download" id="tp-btn-download">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            Download Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Row (3 stats only) -->
+            <div class="stats-row" id="tp-stats-row">
+                <div class="stat-card">
+                    <div class="stat-value" id="tp-stat-score">—</div>
+                    <div class="stat-label">Deepfake Score</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="tp-stat-segments">—</div>
+                    <div class="stat-label">Suspicious Segments</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="tp-stat-frames">—</div>
+                    <div class="stat-label">Frames Analyzed</div>
+                </div>
+            </div>
+
+            <!-- Timeline Color Bar -->
+            <div class="timeline-section" id="tp-timeline-section">
+                <h3>Video Timeline</h3>
+                <p class="section-desc">Color-coded per-frame analysis — tap any segment for details</p>
+                <div class="timeline-legend">
+                    <span class="legend-item"><span class="legend-dot legend-green"></span>Authentic</span>
+                    <span class="legend-item"><span class="legend-dot legend-amber"></span>Uncertain</span>
+                    <span class="legend-item"><span class="legend-dot legend-red"></span>Deepfake</span>
+                </div>
+                <div class="timeline-bar-container" id="tp-timeline-bar"></div>
+                <div class="timeline-tooltip hidden" id="tp-timeline-tooltip"></div>
+                <!-- Drill-down line chart (appears on segment click) -->
+                <div class="drilldown-chart-wrap hidden" id="tp-drilldown-wrap">
+                    <div class="drilldown-header">
+                        <span class="drilldown-title" id="tp-drilldown-title">Segment Detail</span>
+                        <button class="drilldown-close" id="tp-drilldown-close">&times;</button>
+                    </div>
+                    <canvas id="tp-drilldown-canvas"></canvas>
+                </div>
+            </div>
+
+            <!-- Top-K Segments (tabbed) -->
+            <div class="content-section" id="tp-segments-section">
+                <h3>Suspicious Segments</h3>
+                <p class="section-desc">Click a segment button to inspect its video clip and frame heatmaps</p>
+                <!-- Segment tab buttons — filled by JS -->
+                <div class="seg-tab-bar" id="seg-tab-bar"></div>
+                <!-- Single active segment detail panel — filled by JS -->
+                <div class="seg-detail-panel" id="seg-detail-panel"></div>
+            </div>
+
+            <!-- Technical Details (collapsed by default) -->
+            <details class="tech-details" id="tp-tech-details">
+                <summary class="tech-details-summary">Technical Details</summary>
+                <div class="ff-info-grid" id="tp-info-grid"></div>
+            </details>
+
+        </section>
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!--  Standard Results (kept for backward compat) -->
+        <!-- ═══════════════════════════════════════════ -->
+        <section class="section hidden" id="results-section">
+            <div class="verdict-banner" id="verdict-banner">
+                <div class="verdict-icon" id="verdict-icon"></div>
+                <div class="verdict-content">
+                    <h2 class="verdict-label" id="verdict-label"></h2>
+                    <p class="verdict-subtitle" id="verdict-subtitle"></p>
+                </div>
+            </div>
+            <div class="score-grid">
+                <div class="score-card">
+                    <div class="score-label">Decision Score</div>
+                    <div class="score-gauge" id="gauge-decision">
+                        <svg viewBox="0 0 120 120">
+                            <circle cx="60" cy="60" r="52" class="gauge-bg"/>
+                            <circle cx="60" cy="60" r="52" class="gauge-fill" id="gauge-fill-decision"/>
+                        </svg>
+                        <div class="gauge-value" id="score-decision">0.00</div>
+                    </div>
+                    <div class="score-hint">Primary detection metric</div>
+                </div>
+                <div class="score-card">
+                    <div class="score-label">Classification Prob</div>
+                    <div class="score-gauge" id="gauge-cls">
+                        <svg viewBox="0 0 120 120">
+                            <circle cx="60" cy="60" r="52" class="gauge-bg"/>
+                            <circle cx="60" cy="60" r="52" class="gauge-fill" id="gauge-fill-cls"/>
+                        </svg>
+                        <div class="gauge-value" id="score-cls">0.00</div>
+                    </div>
+                    <div class="score-hint">Temporal token head</div>
+                </div>
+                <div class="score-card info-card">
+                    <div class="info-row"><span class="info-label">Model</span><span class="info-value" id="info-model">—</span></div>
+                    <div class="info-row"><span class="info-label">Device</span><span class="info-value" id="info-device">—</span></div>
+                    <div class="info-row"><span class="info-label">Inference Time</span><span class="info-value" id="info-time">—</span></div>
+                    <div class="info-row"><span class="info-label">Threshold</span><span class="info-value" id="info-threshold">—</span></div>
+                    <div class="info-row"><span class="info-label">Frames Analyzed</span><span class="info-value" id="info-frames">—</span></div>
+                </div>
+            </div>
+            <div class="temporal-section">
+                <h3>Temporal Manipulation Analysis</h3>
+                <p class="section-desc">Per-frame manipulation probability across the video timeline</p>
+                <div class="temporal-chart" id="temporal-chart"></div>
+            </div>
+            <div class="frames-section">
+                <h3>Frame-by-Frame Heatmap Analysis</h3>
+                <p class="section-desc">Spatial manipulation heatmaps highlight suspected tampered regions</p>
+                <div class="view-toggle">
+                    <button class="view-btn active" data-view="overlay" id="btn-view-overlay">Overlay</button>
+                    <button class="view-btn" data-view="original" id="btn-view-original">Original</button>
+                    <button class="view-btn" data-view="heatmap" id="btn-view-heatmap">Heatmap</button>
+                </div>
+                <div class="frames-grid" id="frames-grid"></div>
+            </div>
+            <div class="summary-section">
+                <h3>Analysis Summary</h3>
+                <div class="summary-image-container">
+                    <img id="summary-image" alt="Analysis summary grid" class="summary-image">
+                </div>
+            </div>
+            <div class="actions-row">
+                <button class="btn-primary" id="btn-new-analysis-std">
+                    <span class="btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5V19M5 12H19"/></svg></span>
+                    <span>Analyze Another Video</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Error Section -->
+        <section class="section hidden" id="error-section">
+            <div class="error-card">
+                <div class="error-icon">⚠️</div>
+                <h3>Analysis Failed</h3>
+                <p id="error-message"></p>
+                <button class="btn-primary" id="btn-retry">Try Again</button>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>Powered by <strong>FakeSTormer</strong> — ICCV 2025 • Spatio-Temporal Deepfake Detection</p>
+        </footer>
+    </div>
+
+    <!-- Share Card Canvas (hidden, used for rendering) -->
+    <canvas id="share-canvas" width="600" height="340" style="display:none;"></canvas>
+
+    <script src="/static/app.js?v=8"></script>
+</body>
+</html>

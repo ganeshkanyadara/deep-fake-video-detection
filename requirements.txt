@@ -1,0 +1,13 @@
+torch
+torchvision
+numpy
+opencv-python
+Pillow
+einops
+matplotlib
+scipy
+fastapi
+uvicorn
+python-multipart
+facenet-pytorch
+mediapipe
